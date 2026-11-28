@@ -3,6 +3,7 @@ from pdf_processor import extract_text_from_pdf
 from chunking import split_text_into_chunks
 from embeddings import generate_embeddings, model
 from vector_store import create_vector_store, search_similar_chunks
+from llm import generate_answer
 
 # Step 1: Extract PDF text
 pdf_text = extract_text_from_pdf("sample.pdf")
@@ -42,10 +43,15 @@ results = search_similar_chunks(
     top_k=2
 )
 
-# Step 8: Display results
-print("\nRelevant document chunks:")
+# Step 8: Combine retrieved chunks
+context = "\n\n".join(
+    result["chunk"] for result in results
+)
 
-for result in results:
-    print("\nChunk:")
-    print(result["chunk"])
-    print("Distance:", result["distance"])
+# Step 9: Generate answer using Groq
+answer = generate_answer(question, context)
+
+# Step 10: Display AI answer
+print("\nAI GENERATED ANSWER:")
+print("--------------------")
+print(answer)
